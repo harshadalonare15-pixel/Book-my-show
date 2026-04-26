@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEPM Portfolio – BookMyShow</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #E63946;
+  --dark-red: #B71C1C;
+  --deep: #0a0a0a;
+  --surface: #141414;
+  --card: #1a1a1a;
+  --card2: #1f1f1f;
+  --border: rgba(230,57,70,0.18);
+  --text: #f0f0f0;
+  --muted: #888;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; scroll-behavior:smooth; }
+
+body {
+  background: var(--deep);
+  color: var(--text);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--deep); }
+::-webkit-scrollbar-thumb { background: var(--red); border-radius: 10px; }
+
+/* ─── NOISE OVERLAY ─── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.4;
+}
+
+/* ─── NAVBAR ─── */
+.navbar {
+  position: fixed;
+  top: 0; width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 48px;
+  background: rgba(10,10,10,0.85);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  z-index: 1000;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 26px;
+  letter-spacing: 2px;
+  color: var(--red);
+}
+
+.logo-dot {
+  width: 10px; height: 10px;
+  background: var(--red);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(230,57,70,0.7); }
+  50% { box-shadow: 0 0 0 8px rgba(230,57,70,0); }
+}
+
+.nav-links { display: flex; gap: 8px; }
+
+.nav-links a {
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  transition: all 0.25s;
+  text-transform: uppercase;
+}
+
+.nav-links a:hover, .nav-links a.active {
+  color: white;
+  background: rgba(230,57,70,0.15);
+}
+
+.menu { display: none; font-size: 24px; cursor: pointer; color: var(--red); }
+
+/* ─── HERO ─── */
+#home {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 120px 8% 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 60% 40%, rgba(183,28,28,0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 10% 80%, rgba(230,57,70,0.08) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.hero-tag {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--red);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.2s forwards;
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(56px, 9vw, 120px);
+  line-height: 0.95;
+  letter-spacing: 2px;
+  margin-bottom: 24px;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.4s forwards;
+}
+
+.hero-title span { color: var(--red); }
+
+.hero-sub {
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 520px;
+  line-height: 1.7;
+  margin-bottom: 40px;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.6s forwards;
+}
+
+.hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.8s forwards;
+}
+
+.chip {
+  padding: 6px 16px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 12px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+.chip.red { border-color: var(--red); color: var(--red); background: rgba(230,57,70,0.08); }
+
+.hero-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 60px;
+  opacity: 0;
+  animation: fadeUp 0.6s 1s forwards;
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(24px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* ─── SECTION ─── */
+section { padding: 100px 8%; }
+section:not(#home) { border-top: 1px solid rgba(255,255,255,0.04); }
+
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--red);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5vw, 64px);
+  letter-spacing: 2px;
+  margin-bottom: 40px;
+  line-height: 1;
+}
+
+.section-title span { color: var(--red); }
+
+/* ─── CARD ─── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--red), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(230,57,70,0.4);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(230,57,70,0.1);
+}
+
+.card:hover::before { opacity: 1; }
+
+.card h3 {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+  color: white;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+}
+
+.card p, .card li {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.card ul { padding-left: 16px; }
+.card ul li { margin-bottom: 6px; }
+
+/* ─── GRID ─── */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+
+/* ─── BUTTON ─── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--red);
+  padding: 10px 22px;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: all 0.25s;
+  text-decoration: none;
+  letter-spacing: 0.3px;
+}
+
+.btn:hover { background: #ff4d5a; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(230,57,70,0.35); }
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--red);
+  color: var(--red);
+}
+
+.btn-ghost:hover { background: rgba(230,57,70,0.1); }
+
+/* ─── STUDENT INFO CARD ─── */
+.info-card {
+  background: linear-gradient(135deg, #1a1a1a, #1f1414);
+  border: 1px solid rgba(230,57,70,0.3);
+  border-radius: 18px;
+  padding: 32px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-bottom: 32px;
+}
+
+.avatar {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--red), var(--dark-red));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 32px;
+  color: white;
+  flex-shrink: 0;
+  box-shadow: 0 0 30px rgba(230,57,70,0.3);
+}
+
+.info-details h2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  letter-spacing: 1px;
+  color: white;
+}
+
+.info-details p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.info-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.badge {
+  padding: 4px 12px;
+  background: rgba(230,57,70,0.12);
+  border: 1px solid rgba(230,57,70,0.25);
+  border-radius: 20px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--red);
+}
+
+/* ─── SDLC TIMELINE ─── */
+.timeline {
+  position: relative;
+  padding: 20px 0;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--red), transparent);
+}
+
+.tl-item {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 28px;
+  align-items: flex-start;
+  opacity: 0;
+  transform: translateX(-20px);
+  animation: slideIn 0.5s forwards;
+}
+
+.tl-item:nth-child(1) { animation-delay: 0.1s; }
+.tl-item:nth-child(2) { animation-delay: 0.2s; }
+.tl-item:nth-child(3) { animation-delay: 0.3s; }
+.tl-item:nth-child(4) { animation-delay: 0.4s; }
+.tl-item:nth-child(5) { animation-delay: 0.5s; }
+
+@keyframes slideIn {
+  to { opacity:1; transform:translateX(0); }
+}
+
+.tl-dot {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: var(--red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+  box-shadow: 0 0 20px rgba(230,57,70,0.4);
+  z-index: 1;
+}
+
+.tl-content h4 {
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.tl-content p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ─── TABLE ─── */
+.table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+thead th {
+  background: rgba(230,57,70,0.12);
+  padding: 14px 16px;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--red);
+  border-bottom: 1px solid var(--border);
+}
+
+tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: background 0.2s;
+}
+
+tbody tr:hover { background: rgba(230,57,70,0.05); }
+tbody tr:last-child { border-bottom: none; }
+
+tbody td {
+  padding: 12px 16px;
+  color: var(--muted);
+  vertical-align: top;
+}
+
+tbody td:first-child { color: white; font-weight: 500; }
+
+.tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+}
+
+.tag-pass { background: rgba(34,197,94,0.12); color: #4ade80; }
+.tag-fail { background: rgba(230,57,70,0.12); color: var(--red); }
+.tag-high { background: rgba(230,57,70,0.12); color: var(--red); }
+.tag-med { background: rgba(251,191,36,0.12); color: #fbbf24; }
+.tag-low { background: rgba(34,197,94,0.12); color: #4ade80; }
+
+/* ─── UML IMAGE ─── */
+.uml-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.uml-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(230,57,70,0.4);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+}
+
+.uml-img-wrap {
+  background: #111;
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.uml-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+
+.uml-card:hover .uml-img-wrap img { transform: scale(1.05); }
+
+.uml-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  height: 100%;
+  width: 100%;
+}
+
+.uml-placeholder .icon { font-size: 36px; opacity: 0.4; }
+
+.uml-label {
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.uml-label h4 { font-size: 14px; font-weight: 600; }
+.uml-label span { font-size: 11px; color: var(--red); font-family: var(--font-mono); }
+
+/* ─── GANTT ─── */
+.gantt-wrap { overflow-x: auto; }
+.gantt-table { min-width: 700px; width: 100%; }
+.gantt-table th, .gantt-table td { padding: 10px 14px; font-size: 12px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.gantt-table th { color: var(--red); font-family: var(--font-mono); font-size: 11px; letter-spacing: 1px; background: rgba(230,57,70,0.08); }
+
+.gantt-bar-cell { padding: 10px 14px !important; }
+.gantt-bar-bg { height: 20px; background: rgba(255,255,255,0.05); border-radius: 4px; position: relative; }
+.gantt-bar {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--red), #ff6b6b);
+  position: absolute;
+  top: 0;
+  transition: width 1s ease;
+}
+
+/* ─── RISK ─── */
+.risk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+
+.risk-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.3s;
+}
+
+.risk-card:hover { transform: translateY(-3px); border-color: rgba(230,57,70,0.3); }
+
+.risk-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.risk-card h4 { font-size: 14px; font-weight: 600; }
+
+.risk-meter {
+  height: 4px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  margin: 12px 0 8px;
+  overflow: hidden;
+}
+
+.risk-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--red);
+  transition: width 1.2s ease;
+}
+
+/* ─── MODAL ─── */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.95);
+  z-index: 9998;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.modal.open { display: flex; }
+
+.modal-inner {
+  position: relative;
+  max-width: 90vw;
+  max-height: 90vh;
+}
+
+.modal-inner img {
+  max-width: 100%;
+  max-height: 85vh;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.modal-close {
+  position: absolute;
+  top: -18px; right: -18px;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--red);
+  border: none;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-caption {
+  text-align: center;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+/* ─── CONCLUSION ─── */
+#conclusion {
+  text-align: center;
+  padding: 120px 8%;
+  position: relative;
+}
+
+.conclusion-glow {
+  position: absolute;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(230,57,70,0.15) 0%, transparent 70%);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.conclusion-quote {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 52px);
+  letter-spacing: 2px;
+  max-width: 700px;
+  margin: 0 auto 24px;
+  line-height: 1.2;
+}
+
+.conclusion-quote span { color: var(--red); }
+
+/* ─── FOOTER ─── */
+footer {
+  text-align: center;
+  padding: 24px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: rgba(255,255,255,0.2);
+  font-family: var(--font-mono);
+}
+
+/* ─── MOBILE ─── */
+@media(max-width: 768px) {
+  .navbar { padding: 14px 20px; }
+  .nav-links { display: none; flex-direction: column; position: absolute; top: 58px; right: 0; background: #0f0f0f; width: 220px; padding: 20px; border: 1px solid var(--border); border-radius: 0 0 12px 12px; }
+  .nav-links.active { display: flex; }
+  .menu { display: block; }
+  .info-card { flex-direction: column; text-align: center; }
+  section { padding: 80px 5%; }
+}
+
+/* ─── DIVIDER ─── */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--red), transparent);
+  margin: 40px 0;
+  opacity: 0.3;
+}
+
+/* ─── STAT BOXES ─── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+  margin-bottom: 36px;
+}
+
+.stat-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+}
+
+.stat-box .num {
+  font-family: var(--font-display);
+  font-size: 40px;
+  color: var(--red);
+  letter-spacing: 1px;
+}
+
+.stat-box .label {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="logo"><div class="logo-dot"></div>BMS&nbsp;·&nbsp;SEPM</div>
+  <div class="menu" onclick="toggleMenu()">☰</div>
+  <div class="nav-links" id="navLinks">
+    <a href="#home">Home</a>
+    <a href="#req">Requirements</a>
+    <a href="#schedule">Scheduling</a>
+    <a href="#uml">UML</a>
+    <a href="#testing">Testing</a>
+    <a href="#risk">Risk</a>
+    <a href="#conclusion">Conclusion</a>
+  </div>
+</nav>
+
+<!-- ═══════════ HOME ═══════════ -->
+<section id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-tag">SEPM Portfolio · 2024–25</div>
+  <div class="hero-title">BOOK<br><span>MY SHOW</span></div>
+  <p class="hero-sub">A comprehensive Software Engineering & Project Management analysis of India's largest entertainment ticketing platform — from requirements to deployment.</p>
+  <div class="hero-chips">
+    <span class="chip red">Agile / Scrum</span>
+    <span class="chip">SDLC</span>
+    <span class="chip">UML Diagrams</span>
+    <span class="chip">Risk Management</span>
+    <span class="chip">Test Cases</span>
+  </div>
+
+  <div class="hero-cards">
+    <div class="card">
+      <h3>👩‍💻 Student</h3>
+      <p style="color:white;font-size:16px;font-weight:600;margin-bottom:6px;">Harshada Lonare</p>
+      <p>Roll No: <span style="color:var(--red);font-family:var(--font-mono)">24010016</span></p>
+      <p style="margin-top:4px;">Subject: Software Engineering & Project Management</p>
+    </div>
+    <div class="card">
+      <h3>📌 Project</h3>
+      <p style="color:white;font-size:15px;font-weight:600;margin-bottom:6px;">BookMyShow</p>
+      <p>Online ticketing platform for movies, events, concerts & sports across India. Est. 1999.</p>
+    </div>
+    <div class="card">
+      <h3>🎯 Objective</h3>
+      <p>Analyze the complete software lifecycle of BookMyShow using SEPM methodologies including UML, scheduling, testing & risk management.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ ABOUT SEPM ═══════════ -->
+<section id="about" style="padding-top:60px;">
+  <div class="section-label">Overview</div>
+  <div class="section-title">Software <span>Engineering</span></div>
+
+  <div class="stats-row">
+    <div class="stat-box"><div class="num">6</div><div class="label">SDLC Phases</div></div>
+    <div class="stat-box"><div class="num">4</div><div class="label">UML Diagrams</div></div>
+    <div class="stat-box"><div class="num">10+</div><div class="label">Test Cases</div></div>
+    <div class="stat-box"><div class="num">5</div><div class="label">Risk Items</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>What is Software Engineering?</h3>
+      <p>Software Engineering is the systematic application of engineering principles to the development, operation, and maintenance of software. It ensures software is reliable, efficient, and maintainable.</p>
+      <ul style="margin-top:12px;">
+        <li>Improves software quality & reliability</li>
+        <li>Reduces development cost & time</li>
+        <li>Enables better project management</li>
+        <li>Ensures scalability & maintainability</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>SDLC — Software Development Life Cycle</h3>
+      <div class="timeline" style="margin-top:8px;">
+        <div class="tl-item">
+          <div class="tl-dot">📋</div>
+          <div class="tl-content"><h4>Planning</h4><p>Define scope, feasibility, resources & timeline</p></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot">🔍</div>
+          <div class="tl-content"><h4>Requirement Analysis</h4><p>Gather functional & non-functional requirements</p></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot">🎨</div>
+          <div class="tl-content"><h4>Design</h4><p>System architecture, UI/UX, database design</p></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot">⚙️</div>
+          <div class="tl-content"><h4>Development</h4><p>Coding, integration, version control</p></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot">🧪</div>
+          <div class="tl-content"><h4>Testing</h4><p>Unit, integration, performance & UAT</p></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot">🚀</div>
+          <div class="tl-content"><h4>Deployment & Maintenance</h4><p>Launch, monitor, update & support</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ REQUIREMENTS ═══════════ -->
+<section id="req">
+  <div class="section-label">Phase 01</div>
+  <div class="section-title">Requirement <span>Analysis</span></div>
+
+  <div class="grid-2" style="margin-bottom:20px;">
+    <div class="card">
+      <h3>✅ Functional Requirements</h3>
+      <ul>
+        <li>User registration, login & profile management</li>
+        <li>Search movies, events, concerts & sports</li>
+        <li>View show timings, venue & seat availability</li>
+        <li>Seat selection & booking with seat map</li>
+        <li>Online payment — cards, UPI, wallets</li>
+        <li>E-ticket generation & QR code</li>
+        <li>Booking history & cancellation</li>
+        <li>Admin panel for event & venue management</li>
+        <li>Notifications — email & SMS</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>⚡ Non-Functional Requirements</h3>
+      <ul>
+        <li><strong style="color:white">Performance:</strong> Handle 1M+ concurrent users during IPL/blockbuster releases</li>
+        <li><strong style="color:white">Security:</strong> PCI-DSS compliance for payment data, HTTPS, 2FA</li>
+        <li><strong style="color:white">Scalability:</strong> Auto-scaling cloud infrastructure (AWS)</li>
+        <li><strong style="color:white">Availability:</strong> 99.9% uptime SLA</li>
+        <li><strong style="color:white">Usability:</strong> Responsive design, accessibility (WCAG 2.1)</li>
+        <li><strong style="color:white">Reliability:</strong> Fault-tolerant microservices architecture</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <h3>👤 Actors / Stakeholders</h3>
+      <ul>
+        <li>End User / Customer</li>
+        <li>Event Organizer / Venue</li>
+        <li>System Admin</li>
+        <li>Payment Gateway</li>
+        <li>Movie Distributors</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🛠 Tech Stack</h3>
+      <ul>
+        <li>Frontend: React.js, Flutter (mobile)</li>
+        <li>Backend: Node.js, Java Spring Boot</li>
+        <li>Database: MySQL, Redis (cache)</li>
+        <li>Cloud: AWS (EC2, S3, RDS)</li>
+        <li>Payment: Razorpay, Paytm</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>📄 Documents</h3>
+      <p style="margin-bottom:16px;">Access full requirement specification document in the project drive folder.</p>
+      <a href="https://drive.google.com/drive/folders/1CO9PhVNpSuSXzlMtqP49raEXuCejQNnq?usp=drive_link" target="_blank" class="btn">📁 Open Drive Folder</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ SCHEDULING ═══════════ -->
+<section id="schedule">
+  <div class="section-label">Phase 02</div>
+  <div class="section-title">Project <span>Scheduling</span></div>
+
+  <div class="grid-2" style="margin-bottom:24px;">
+    <div class="card">
+      <h3>🗂 Methodology — Agile Scrum</h3>
+      <ul>
+        <li>Sprint Duration: 2 weeks per sprint</li>
+        <li>Total Sprints: 6 sprints (~3 months)</li>
+        <li>Daily standups & sprint reviews</li>
+        <li>Backlog grooming & sprint planning</li>
+        <li>Tools: Jira, Confluence, GitHub</li>
+        <li>Definition of Done strictly enforced</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🔧 Jira Tracking</h3>
+      <p>Jira is used for agile project management with Kanban and Sprint boards.</p>
+      <ul style="margin-top:10px;">
+        <li>Story points estimation per task</li>
+        <li>Bug tracking & resolution workflow</li>
+        <li>Burndown charts for sprint velocity</li>
+        <li>Integration with GitHub for CI/CD</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px;">
+    <h3>📊 Gantt Chart — Sprint Timeline</h3>
+    <div class="gantt-wrap" style="margin-top:16px;">
+      <table class="gantt-table">
+        <thead>
+          <tr>
+            <th>Phase</th>
+            <th>Task</th>
+            <th>Duration</th>
+            <th style="min-width:200px;">Progress Timeline</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Sprint 1</td>
+            <td>Requirement Gathering</td>
+            <td>2 weeks</td>
+            <td class="gantt-bar-cell">
+              <div class="gantt-bar-bg"><div class="gantt-bar" style="left:0%;width:100%;"></div></div>
+            </td>
+          </tr>
+          <tr>
+            <td>Sprint 2</td>
+            <td>System Design & UML</td>
+            <td>2 weeks</td>
+            <td class="gantt-bar-cell">
+              <div class="gantt-bar-bg"><div class="gantt-bar" style="left:15%;width:85%;"></div></div>
+            </td>
+          </tr>
+          <tr>
+            <td>Sprint 3</td>
+            <td>Frontend Development</td>
+            <td>2 weeks</td>
+            <td class="gantt-bar-cell">
+              <div class="gantt-bar-bg"><div class="gantt-bar" style="left:30%;width:70%;"></div></div>
+            </td>
+          </tr>
+          <tr>
+            <td>Sprint 4</td>
+            <td>Backend & API Development</td>
+            <td>2 weeks</td>
+            <td class="gantt-bar-cell">
+              <div class="gantt-bar-bg"><div class="gantt-bar" style="left:45%;width:55%;"></div></div>
+            </td>
+          </tr>
+          <tr>
+            <td>Sprint 5</td>
+            <td>Integration & Testing</td>
+            <td>2 weeks</td>
+            <td class="gantt-bar-cell">
+              <div class="gantt-bar-bg"><div class="gantt-bar" style="left:65%;width:35%;"></div></div>
+            </td>
+          </tr>
+          <tr>
+            <td>Sprint 6</td>
+            <td>Deployment & UAT</td>
+            <td>2 weeks</td>
+            <td class="gantt-bar-cell">
+              <div class="gantt-bar-bg"><div class="gantt-bar" style="left:82%;width:18%;"></div></div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:16px;">
+      <img src="https://drive.google.com/uc?export=view&id=1zcNWYZwlGZpiP2qe0sWvD42YCuhEePYy" alt="Gantt Chart" style="width:100%;border-radius:8px;margin-bottom:16px;cursor:pointer;display:block;" onclick="openModal('https://drive.google.com/uc?export=view&id=1zcNWYZwlGZpiP2qe0sWvD42YCuhEePYy','Gantt Chart')" onerror="this.style.display='none'">
+      <a href="https://drive.google.com/drive/folders/1CO9PhVNpSuSXzlMtqP49raEXuCejQNnq?usp=drive_link" target="_blank" class="btn btn-ghost">📁 View Gantt Chart in Drive</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ UML ═══════════ -->
+<section id="uml">
+  <div class="section-label">Phase 03</div>
+  <div class="section-title">UML <span>Diagrams</span></div>
+
+  <p style="color:var(--muted);font-size:14px;margin-bottom:28px;">Click any diagram to view it full screen. All diagrams are available in the Drive folder.</p>
+
+  <div class="grid-4">
+    <div class="uml-card" onclick="openModal('https://drive.google.com/uc?export=view&id=14mvAWLcO5J8wSNKVQaPqwI7tKvYQBzCP', 'Use Case Diagram')">
+      <div class="uml-img-wrap">
+        <img src="https://drive.google.com/uc?export=view&id=14mvAWLcO5J8wSNKVQaPqwI7tKvYQBzCP" alt="Use Case Diagram" onerror="this.parentNode.innerHTML='<div class=\'uml-placeholder\'><div class=\'icon\'>👥</div><span>Use Case Diagram</span><span style=\'font-size:11px;color:var(--red)\'>Click to open</span></div>'">
+      </div>
+      <div class="uml-label">
+        <h4>Use Case</h4>
+        <span>UML</span>
+      </div>
+    </div>
+
+    <div class="uml-card" onclick="openModal('https://drive.google.com/uc?export=view&id=1DX5LZA-qd-IbpWxAGov9slYXneEoKRC7', 'Activity Diagram')">
+      <div class="uml-img-wrap">
+        <img src="https://drive.google.com/uc?export=view&id=1DX5LZA-qd-IbpWxAGov9slYXneEoKRC7" alt="Activity Diagram" onerror="this.parentNode.innerHTML='<div class=\'uml-placeholder\'><div class=\'icon\'>🔄</div><span>Activity Diagram</span><span style=\'font-size:11px;color:var(--red)\'>Click to open</span></div>'">
+      </div>
+      <div class="uml-label">
+        <h4>Activity</h4>
+        <span>UML</span>
+      </div>
+    </div>
+
+    <div class="uml-card" onclick="openModal('https://drive.google.com/uc?export=view&id=1hghZujLydhIRbh-4Jme4EvY8VNOBtaes', 'Class Diagram')">
+      <div class="uml-img-wrap">
+        <img src="https://drive.google.com/uc?export=view&id=1hghZujLydhIRbh-4Jme4EvY8VNOBtaes" alt="Class Diagram" onerror="this.parentNode.innerHTML='<div class=\'uml-placeholder\'><div class=\'icon\'>🏗️</div><span>Class Diagram</span><span style=\'font-size:11px;color:var(--red)\'>Click to open</span></div>'">
+      </div>
+      <div class="uml-label">
+        <h4>Class</h4>
+        <span>UML</span>
+      </div>
+    </div>
+
+    <div class="uml-card" onclick="openModal('https://drive.google.com/uc?export=view&id=1zcNWYZwlGZpiP2qe0sWvD42YCuhEePYy', 'Gantt Chart')">
+      <div class="uml-img-wrap">
+        <img src="https://drive.google.com/uc?export=view&id=1zcNWYZwlGZpiP2qe0sWvD42YCuhEePYy" alt="Gantt Chart" onerror="this.parentNode.innerHTML='<div class=\'uml-placeholder\'><div class=\'icon\'>📊</div><span>Gantt Chart</span><span style=\'font-size:11px;color:var(--red)\'>Click to open</span></div>'">
+      </div>
+      <div class="uml-label">
+        <h4>Gantt Chart</h4>
+        <span>Schedule</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:24px;">
+    <a href="https://drive.google.com/drive/folders/1CO9PhVNpSuSXzlMtqP49raEXuCejQNnq?usp=drive_link" target="_blank" class="btn">📁 Open All UML Diagrams in Drive</a>
+  </div>
+
+  <!-- UML Description Cards -->
+  <div class="grid-2" style="margin-top:32px;">
+    <div class="card">
+      <h3>📐 Use Case Diagram</h3>
+      <p>Shows interactions between actors (User, Admin, Payment Gateway) and system features like ticket booking, seat selection, payment processing, and event management.</p>
+    </div>
+    <div class="card">
+      <h3>🔄 Activity Diagram</h3>
+      <p>Illustrates the workflow of ticket booking — from searching a movie to receiving the e-ticket confirmation via email/SMS.</p>
+    </div>
+    <div class="card">
+      <h3>🏗️ Class Diagram</h3>
+      <p>Depicts the system's object model: User, Booking, Movie, Event, Seat, Payment, and Ticket classes with their attributes and relationships.</p>
+    </div>
+    <div class="card">
+      <h3>☁️ Deployment Diagram</h3>
+      <p>Shows the physical architecture — AWS cloud infrastructure, load balancers, application servers, database clusters, CDN, and payment gateway integration.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ TESTING ═══════════ -->
+<section id="testing">
+  <div class="section-label">Phase 04</div>
+  <div class="section-title">Testing & <span>QA</span></div>
+
+  <div class="grid-3" style="margin-bottom:28px;">
+    <div class="card">
+      <h3>🧪 Types of Testing</h3>
+      <ul>
+        <li>Unit Testing (Jest, JUnit)</li>
+        <li>Integration Testing</li>
+        <li>System Testing</li>
+        <li>Performance Testing (JMeter)</li>
+        <li>Security Testing (OWASP)</li>
+        <li>User Acceptance Testing (UAT)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🎯 Testing Strategy</h3>
+      <ul>
+        <li>Test-Driven Development (TDD)</li>
+        <li>Code coverage target: 80%+</li>
+        <li>Automated regression tests via CI/CD</li>
+        <li>Load test: 1M concurrent users</li>
+        <li>Payment gateway sandbox testing</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>📄 Test Documents</h3>
+      <p style="margin-bottom:16px;">Full test plan, test cases & bug reports available in the project folder.</p>
+      <a href="https://drive.google.com/drive/folders/1CO9PhVNpSuSXzlMtqP49raEXuCejQNnq?usp=drive_link" target="_blank" class="btn">📁 View Test Cases PDF</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📋 Sample Test Cases</h3>
+    <div class="table-wrap" style="margin-top:16px;">
+      <table>
+        <thead>
+          <tr>
+            <th>TC ID</th>
+            <th>Test Scenario</th>
+            <th>Input</th>
+            <th>Expected Output</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>TC-01</td>
+            <td>User Registration</td>
+            <td>Valid email, password, phone</td>
+            <td>Account created, verification email sent</td>
+            <td><span class="tag tag-pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td>TC-02</td>
+            <td>User Login</td>
+            <td>Registered email & password</td>
+            <td>Dashboard loaded, session created</td>
+            <td><span class="tag tag-pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td>TC-03</td>
+            <td>Invalid Login</td>
+            <td>Wrong password</td>
+            <td>Error message displayed</td>
+            <td><span class="tag tag-pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td>TC-04</td>
+            <td>Movie Search</td>
+            <td>Movie name keyword</td>
+            <td>Matching results displayed</td>
+            <td><span class="tag tag-pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td>TC-05</td>
+            <td>Seat Selection</td>
+            <td>Select 2 seats</td>
+            <td>Seats highlighted & reserved temporarily</td>
+            <td><span class="tag tag-pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td>TC-06</td>
+            <td>Payment — UPI</td>
+            <td>Valid UPI ID</td>
+            <td>Payment success, ticket generated</td>
+            <td><span class="tag tag-pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td>TC-07</td>
+            <td>Payment — Failed</td>
+            <td>Invalid card number</td>
+            <td>Payment failed, seats released</td>
+            <td><span class="tag tag-pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td>TC-08</td>
+            <td>Ticket Cancellation</td>
+            <td>Cancel within 2hrs of booking</td>
+            <td>Refund initiated, confirmation sent</td>
+            <td><span class="tag tag-pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td>TC-09</td>
+            <td>Double Booking</td>
+            <td>Same seat booked twice</td>
+            <td>Second booking rejected</td>
+            <td><span class="tag tag-pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td>TC-10</td>
+            <td>Load Test (1M users)</td>
+            <td>1M concurrent requests</td>
+            <td>Response time &lt; 3 sec, no crash</td>
+            <td><span class="tag tag-fail">REVIEW</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ RISK ═══════════ -->
+<section id="risk">
+  <div class="section-label">Phase 05</div>
+  <div class="section-title">Risk <span>Management</span></div>
+
+  <div class="card" style="margin-bottom:28px;">
+    <h3>⚠️ Risk Management Plan</h3>
+    <p style="margin-top:8px;">Risk management involves identifying, analyzing, and mitigating risks that could affect the project timeline, budget, or quality of BookMyShow's development.</p>
+  </div>
+
+  <div class="risk-grid">
+    <div class="risk-card">
+      <div class="risk-header">
+        <h4>Server Downtime During Peak</h4>
+        <span class="tag tag-high">HIGH</span>
+      </div>
+      <p style="font-size:13px;color:var(--muted);">Risk of server failure during IPL finals or blockbuster movie releases with millions of concurrent users.</p>
+      <div class="risk-meter"><div class="risk-fill" style="width:90%;background:#E63946;"></div></div>
+      <p style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">Mitigation: Auto-scaling AWS clusters, CDN, load balancers</p>
+    </div>
+
+    <div class="risk-card">
+      <div class="risk-header">
+        <h4>Payment Gateway Failure</h4>
+        <span class="tag tag-high">HIGH</span>
+      </div>
+      <p style="font-size:13px;color:var(--muted);">Payment API downtime leading to failed transactions and revenue loss.</p>
+      <div class="risk-meter"><div class="risk-fill" style="width:80%;background:#E63946;"></div></div>
+      <p style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">Mitigation: Multiple payment gateway fallback (Razorpay + PayU)</p>
+    </div>
+
+    <div class="risk-card">
+      <div class="risk-header">
+        <h4>Data Security Breach</h4>
+        <span class="tag tag-high">HIGH</span>
+      </div>
+      <p style="font-size:13px;color:var(--muted);">Unauthorized access to user payment data or personal information.</p>
+      <div class="risk-meter"><div class="risk-fill" style="width:75%;background:#ff6b35;"></div></div>
+      <p style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">Mitigation: PCI-DSS compliance, AES-256 encryption, 2FA</p>
+    </div>
+
+    <div class="risk-card">
+      <div class="risk-header">
+        <h4>Requirement Changes</h4>
+        <span class="tag tag-med">MEDIUM</span>
+      </div>
+      <p style="font-size:13px;color:var(--muted);">Frequent scope changes from stakeholders causing rework and delays.</p>
+      <div class="risk-meter"><div class="risk-fill" style="width:55%;background:#fbbf24;"></div></div>
+      <p style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">Mitigation: Agile sprints, change request process, stakeholder sign-off</p>
+    </div>
+
+    <div class="risk-card">
+      <div class="risk-header">
+        <h4>Third-Party API Dependency</h4>
+        <span class="tag tag-med">MEDIUM</span>
+      </div>
+      <p style="font-size:13px;color:var(--muted);">Dependency on external APIs (movie databases, venue APIs) that may change or go down.</p>
+      <div class="risk-meter"><div class="risk-fill" style="width:50%;background:#fbbf24;"></div></div>
+      <p style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">Mitigation: API caching, fallback data, SLA agreements</p>
+    </div>
+
+    <div class="risk-card">
+      <div class="risk-header">
+        <h4>Team Member Unavailability</h4>
+        <span class="tag tag-low">LOW</span>
+      </div>
+      <p style="font-size:13px;color:var(--muted);">Key developer/tester leaving mid-project or being unavailable.</p>
+      <div class="risk-meter"><div class="risk-fill" style="width:30%;background:#4ade80;"></div></div>
+      <p style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">Mitigation: Cross-training, documentation, knowledge transfer</p>
+    </div>
+  </div>
+
+  <div style="margin-top:28px;">
+    <div class="card">
+      <h3>📊 Risk Matrix Summary</h3>
+      <div class="table-wrap" style="margin-top:16px;">
+        <table>
+          <thead>
+            <tr><th>Risk ID</th><th>Risk</th><th>Probability</th><th>Impact</th><th>Priority</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>R-01</td><td>Server Downtime</td><td>High</td><td>Critical</td><td><span class="tag tag-high">HIGH</span></td></tr>
+            <tr><td>R-02</td><td>Payment Failure</td><td>Medium</td><td>Critical</td><td><span class="tag tag-high">HIGH</span></td></tr>
+            <tr><td>R-03</td><td>Data Breach</td><td>Low</td><td>Critical</td><td><span class="tag tag-high">HIGH</span></td></tr>
+            <tr><td>R-04</td><td>Scope Creep</td><td>High</td><td>Moderate</td><td><span class="tag tag-med">MEDIUM</span></td></tr>
+            <tr><td>R-05</td><td>API Dependency</td><td>Medium</td><td>Moderate</td><td><span class="tag tag-med">MEDIUM</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ CONCLUSION ═══════════ -->
+<section id="conclusion">
+  <div class="conclusion-glow"></div>
+  <div class="section-label" style="text-align:center;">Final Summary</div>
+  <div class="conclusion-quote">
+    Engineering a platform where <span>millions</span> book their <span>show</span>.
+  </div>
+  <p style="color:var(--muted);max-width:600px;margin:0 auto 40px;font-size:14px;line-height:1.8;">
+    This SEPM portfolio analyzed BookMyShow through the complete software engineering lifecycle — from requirements gathering and UML modeling to project scheduling, testing strategies, and risk management. The project demonstrates how Agile methodologies, robust architecture, and proactive risk planning enable a platform to serve millions of users reliably.
+  </p>
+
+  <div class="grid-3" style="max-width:900px;margin:0 auto 40px;text-align:left;">
+    <div class="card">
+      <h3>🎯 Key Learnings</h3>
+      <ul>
+        <li>Importance of clear requirement documentation</li>
+        <li>Agile approach reduces delivery risk</li>
+        <li>UML diagrams aid team communication</li>
+        <li>Testing must be planned from the start</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>✅ Achievements</h3>
+      <ul>
+        <li>Complete SDLC analysis done</li>
+        <li>4 UML diagrams created</li>
+        <li>10+ test cases documented</li>
+        <li>5 risk items identified & mitigated</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🔮 Future Scope</h3>
+      <ul>
+        <li>AI-based movie recommendations</li>
+        <li>AR seat preview feature</li>
+        <li>Blockchain-based ticket verification</li>
+        <li>Voice search integration</li>
+      </ul>
+    </div>
+  </div>
+
+  <a href="https://drive.google.com/drive/folders/1CO9PhVNpSuSXzlMtqP49raEXuCejQNnq?usp=drive_link" target="_blank" class="btn" style="font-size:14px;padding:12px 32px;">
+    📁 View Complete Project Drive
+  </a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Harshada Lonare · 24010016 · SEPM Portfolio · BookMyShow · 2024–25</p>
+  <p style="margin-top:6px;opacity:0.5;">Built with ❤️ for Software Engineering & Project Management</p>
+</footer>
+
+<!-- MODAL -->
+<div class="modal" id="modal" onclick="closeModal()">
+  <div class="modal-inner" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent" style="text-align:center;"></div>
+    <div class="modal-caption" id="modalCaption"></div>
+  </div>
+</div>
+
+<script>
+/* ── MENU ── */
+function toggleMenu() {
+  document.getElementById('navLinks').classList.toggle('active');
+}
+
+/* ── MODAL ── */
+function openModal(imgSrc, title) {
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('modalCaption').textContent = title + ' — BookMyShow SEPM Project';
+  document.getElementById('modalContent').innerHTML = `
+    <img src="${imgSrc}" alt="${title}" style="max-width:80vw;max-height:75vh;border-radius:10px;border:1px solid var(--border);"
+      onerror="this.outerHTML='<div style=padding:40px;text-align:center><div style=font-size:50px>🖼️</div><p style=color:#888;margin-top:12px>Image could not load directly.<br>Please open via Drive.</p><br><a href=https://drive.google.com/drive/folders/1CO9PhVNpSuSXzlMtqP49raEXuCejQNnq target=_blank style=background:#E63946;padding:10px 22px;border-radius:8px;color:white;text-decoration:none;font-size:13px>Open Drive</a></div>'">
+    <p style="margin-top:14px;font-family:var(--font-display);font-size:22px;letter-spacing:2px;color:var(--red)">${title}</p>
+  `;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ── NAV ACTIVE STATE ── */
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+});
+
+/* ── INTERSECTION OBSERVER for cards ── */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.card, .risk-card, .uml-card').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = 'opacity 0.5s ease, transform 0.5s ease, box-shadow 0.3s, border-color 0.3s';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
